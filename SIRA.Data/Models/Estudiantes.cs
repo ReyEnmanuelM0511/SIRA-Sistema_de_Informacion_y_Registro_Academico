@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SIRA.Data.Models;
 
@@ -15,4 +16,10 @@ public class Estudiantes
 
 	[Required(ErrorMessage = "Ingrese un dato valido")]
 	public string Direccion { get; set; } = null!;
+
+	[Required(ErrorMessage = "")]
+	public string Email { get; set; } = null!;
+
+	[Required(ErrorMessage = "Este campo es obligatorio")]
+	public DateOnly FechaNacimiento { get; set; }
 }
