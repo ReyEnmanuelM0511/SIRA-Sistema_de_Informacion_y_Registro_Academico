@@ -1,0 +1,123 @@
+@page "/crearEstudiante"
+@page "/EstudiantesPage/modificarEstudiante/{EstudianteId:int}"
+
+<PageTitle>@(EstudianteId > 0 ? "Modificar Estudiante" : "Registrar Estudiante")</PageTitle>
+
+<EditForm Model="estudiante" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header text-center">
+                <h5 class="card-title mb-0">@(EstudianteId > 0 ? "Modificar Estudiante" : "Registrar Estudiante")</h5>
+            </div>
+
+            <div class="card-body">
+                @* EstudianteId (solo en edición) *@
+                @if (EstudianteId > 0)
+                {
+                    <div class="mb-3">
+                        <label class="form-label"><strong>EstudianteId</strong></label>
+                        <InputNumber class="form-control" @bind-Value="estudiante.EstudianteId" readonly />
+                    </div>
+                }
+
+                @* Nombre *@
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nombre</strong></label>
+                    <InputText class="form-control" @bind-Value="estudiante.Nombre" />
+                    <ValidationMessage For="@(() => estudiante.Nombre)" />
+                </div>
+
+                @* Matrícula *@
+                <div class="mb-3">
+                    <label class="form-label"><strong>Matrícula</strong></label>
+                    <InputNumber class="form-control" @bind-Value="estudiante.Matricula" />
+                    <ValidationMessage For="@(() => estudiante.Matricula)" />
+                </div>
+
+                @* Dirección *@
+                <div class="mb-3">
+                    <label class="form-label"><strong>Dirección</strong></label>
+                    <InputText class="form-control" @bind-Value="estudiante.Direccion" />
+                    <ValidationMessage For="@(() => estudiante.Direccion)" />
+                </div>
+
+                @* Email *@
+                <div class="mb-3">
+                    <label class="form-label"><strong>Email</strong></label>
+                    <InputText class="form-control" type="email" @bind-Value="estudiante.Email" />
+                    <ValidationMessage For="@(() => estudiante.Email)" />
+                </div>
+
+                @* Fecha de Nacimiento *@
+                <div class="mb-3">
+                    <label class="form-label"><strong>Fecha de Nacimiento</strong></label>
+                    <InputDate TValue="DateOnly" class="form-control" @bind-Value="estudiante.FechaNacimiento" />
+                    <ValidationMessage For="@(() => estudiante.FechaNacimiento)" />
+                </div>
+            </div>
+
+            @* Footer *@
+            <div class="card-footer text-center">
+                <a href="/EstudianteIndex" class="btn btn-secondary me-1">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-primary me-1">
+                    <span class="bi bi-floppy me-1"></span> Guardar
+                </button>
+                @if (EstudianteId > 0)
+                {
+                    <button type="button" class="btn btn-danger"
+                            data-bs-toggle="modal" data-bs-target="#modalEliminar">
+                        <span class="bi bi-trash me-1"></span> Eliminar
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@* Modal eliminación (solo en edición) *@
+@if (EstudianteId > 0)
+{
+    <div class="modal fade" id="modalEliminar" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar al estudiante "@estudiante.Nombre"?</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick="Eliminar">
+                        Confirmar
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int EstudianteId { get; set; }
+
+    // Declaraciones mínimas solo para compilar y previsualizar la vista (sin lógica ni llamadas a la API).
+    private Estudiantes estudiante = new() { FechaNacimiento = DateOnly.FromDateTime(DateTime.Today) };
+
+    private void Guardar()
+    {
+    }
+
+    private void Eliminar()
+    {
+    }
+}
