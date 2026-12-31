@@ -1,0 +1,278 @@
+@page "/crearEstudiante"
+@page "/EstudiantesPage/modificarEstudiante/{EstudianteId:int}"
+@using SIRA.Services.HttpServices
+@inject EstudiantesHttpServices EstudiantesService
+@inject NavigationManager NavigationManager
+@inject ToastService ToastService
+
+<PageTitle>@(EstudianteId > 0 ? "Modificar Estudiante" : "Registrar Estudiante")</PageTitle>
+
+<EditForm Model="estudiante" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header text-center">
+                <h5 class="card-title mb-0">@(EstudianteId > 0 ? "Modificar Estudiante" : "Registrar Estudiante")</h5>
+            </div>
+
+            <div class="card-body">
+                @if (cargando)
+                {
+                    <div class="d-flex justify-content-center align-items-center py-5 text-muted">
+                        <div class="spinner-border text-primary me-2" role="status" aria-hidden="true"></div>
+                        <span>Cargando datos del estudiante...</span>
+                    </div>
+                }
+                else
+                {
+                    @if (!string.IsNullOrEmpty(mensajeError))
+                    {
+                        <div class="alert alert-danger" role="alert">@mensajeError</div>
+                    }
+
+                    @* EstudianteId (solo en edición) *@
+                    @if (EstudianteId > 0)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label"><strong>EstudianteId</strong></label>
+                            <InputNumber class="form-control" @bind-Value="estudiante.EstudianteId" readonly />
+                        </div>
+                    }
+
+                    @* Nombres *@
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Nombres</strong></label>
+                        <InputText class="form-control" @bind-Value="estudiante.Nombres" />
+                        <ValidationMessage For="@(() => estudiante.Nombres)" />
+                    </div>
+
+                    @* Matrícula *@
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Matrícula</strong></label>
+                        <InputNumber class="form-control" @bind-Value="estudiante.Matricula" />
+                        <ValidationMessage For="@(() => estudiante.Matricula)" />
+                    </div>
+
+                    @* Dirección *@
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Dirección</strong></label>
+                        <InputText class="form-control" @bind-Value="estudiante.Direccion" />
+                        <ValidationMessage For="@(() => estudiante.Direccion)" />
+                    </div>
+
+                    @* Correo *@
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Correo</strong></label>
+                        <InputText class="form-control" type="email" @bind-Value="estudiante.Correo" />
+                        <ValidationMessage For="@(() => estudiante.Correo)" />
+                    </div>
+
+                    @* Fecha de Nacimiento *@
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Fecha de Nacimiento</strong></label>
+                        <InputDate TValue="DateTime" class="form-control" @bind-Value="estudiante.FechaNacimiento" />
+                        <ValidationMessage For="@(() => estudiante.FechaNacimiento)" />
+                    </div>
+                }
+            </div>
+
+            @* Footer *@
+            <div class="card-footer text-center">
+                <a href="/EstudianteIndex" class="btn btn-secondary me-1">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-primary me-1" disabled="@(cargando || guardando)">
+                    @if (guardando)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        <span>Procesando...</span>
+                    }
+                    else
+                    {
+                        <span class="bi bi-floppy me-1"></span>
+                        <span>Guardar</span>
+                    }
+                </button>
+                @if (EstudianteId > 0)
+                {
+                    <button type="button" class="btn btn-danger"
+                            data-bs-toggle="modal" data-bs-target="#modalEliminar"
+                            disabled="@(cargando || guardando)">
+                        <span class="bi bi-trash me-1"></span> Eliminar
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@* Modal eliminación (solo en edición) *@
+@if (EstudianteId > 0)
+{
+    <div class="modal fade" id="modalEliminar" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar al estudiante "@estudiante.Nombres"?</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @onclick="Eliminar">
+                        Confirmar
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int EstudianteId { get; set; }
+
+    private Estudiantes estudiante = new() { FechaNacimiento = DateTime.Today };
+    private string? mensajeError;
+    private bool cargando;
+    private bool guardando;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        mensajeError = null;
+
+        if (EstudianteId > 0)
+        {
+            cargando = true;
+
+            try
+            {
+                var encontrado = await EstudiantesService.GETestudianteAsync(EstudianteId);
+
+                if (encontrado is not null)
+                {
+                    estudiante = encontrado;
+                }
+                else
+                {
+                    mensajeError = "No se encontró el estudiante solicitado.";
+                    ToastService.ShowError(mensajeError);
+                }
+            }
+            catch (Exception)
+            {
+                mensajeError = "No se pudo cargar la información del estudiante.";
+                ToastService.ShowError(mensajeError);
+            }
+            finally
+            {
+                cargando = false;
+            }
+        }
+        else
+        {
+            estudiante = new() { FechaNacimiento = DateTime.Today };
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        mensajeError = null;
+        guardando = true;
+
+        try
+        {
+            if (EstudianteId > 0)
+            {
+                if (estudiante.EstudianteId != EstudianteId)
+                {
+                    mensajeError = "El ID de la URL no coincide con el ID del estudiante.";
+                    ToastService.ShowError(mensajeError);
+                    return;
+                }
+
+                var actualizado = await EstudiantesService.POTestudianteAsync(estudiante);
+
+                if (actualizado)
+                {
+                    ToastService.ShowSuccess("Estudiante actualizado correctamente.");
+                    NavigationManager.NavigateTo("/EstudianteIndex");
+                }
+                else
+                {
+                    mensajeError = "No se pudo actualizar el estudiante.";
+                    ToastService.ShowError(mensajeError);
+                }
+            }
+            else
+            {
+                var creado = await EstudiantesService.POSTestudianteAsync(estudiante);
+
+                if (creado)
+                {
+                    ToastService.ShowSuccess("Estudiante registrado correctamente.");
+                    NavigationManager.NavigateTo("/EstudianteIndex");
+                }
+                else
+                {
+                    mensajeError = "No se pudo registrar el estudiante.";
+                    ToastService.ShowError(mensajeError);
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            mensajeError = "No se pudo conectar con la API.";
+            ToastService.ShowError(mensajeError);
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private async Task Eliminar()
+    {
+        mensajeError = null;
+
+        if (EstudianteId <= 0)
+        {
+            return;
+        }
+
+        guardando = true;
+
+        try
+        {
+            var eliminado = await EstudiantesService.DELETEestudianteAsync(EstudianteId);
+
+            if (eliminado)
+            {
+                ToastService.ShowSuccess("Estudiante eliminado correctamente.");
+                NavigationManager.NavigateTo("/EstudianteIndex");
+            }
+            else
+            {
+                mensajeError = "No se pudo eliminar el estudiante.";
+                ToastService.ShowError(mensajeError);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            mensajeError = "No se pudo conectar con la API.";
+            ToastService.ShowError(mensajeError);
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+}

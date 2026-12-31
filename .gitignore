@@ -14,3 +14,10 @@
 /SIRA.API/bin/Debug/net11.0
 /SIRA.Services/bin/Debug/net11.0
 /.vs
+/RegistroLibro.Service/obj
+/RegistroLibro.Service/bin/Debug
+/RegistroLibros.API/bin/Debug/net11.0
+/RegistroLibros.API/obj
+/RegistroLibros.DATA/bin/Debug
+/RegistroLibros.DATA/Migrations
+/RegistroLibros.DATA/obj
