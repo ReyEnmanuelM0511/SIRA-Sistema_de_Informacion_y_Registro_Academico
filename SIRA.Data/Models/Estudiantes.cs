@@ -11,13 +11,14 @@ public class Estudiantes
 	[Required(ErrorMessage = "Este campo es obligatorio")]
 	public string Nombre { get; set; } = null!;
 
-	[Required(ErrorMessage ="Este campo es obligatorio")]
+	[Range(1, int.MaxValue, ErrorMessage = "Ingrese una matricula valida")]
 	public int Matricula { get; set; }
 
 	[Required(ErrorMessage = "Ingrese un dato valido")]
 	public string Direccion { get; set; } = null!;
 
 	[Required(ErrorMessage = "Este campo es obligatorio")]
+	[EmailAddress(ErrorMessage ="Ingrese un correo electronico valido")]
 	public string Email { get; set; } = null!;
 
 	[Required(ErrorMessage = "Este campo es obligatorio")]
