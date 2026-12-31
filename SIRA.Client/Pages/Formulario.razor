@@ -1,5 +1,8 @@
 @page "/crearEstudiante"
 @page "/EstudiantesPage/modificarEstudiante/{EstudianteId:int}"
+@using SIRA.Services.HttpServices
+@inject EstudiantesHttpServices EstudiantesService
+@inject NavigationManager NavigationManager
 
 <PageTitle>@(EstudianteId > 0 ? "Modificar Estudiante" : "Registrar Estudiante")</PageTitle>
 
@@ -13,6 +16,11 @@
             </div>
 
             <div class="card-body">
+                @if (!string.IsNullOrEmpty(mensajeError))
+                {
+                    <div class="alert alert-danger" role="alert">@mensajeError</div>
+                }
+
                 @* EstudianteId (solo en edición) *@
                 @if (EstudianteId > 0)
                 {
@@ -110,14 +118,102 @@
     [Parameter]
     public int EstudianteId { get; set; }
 
-    // Declaraciones mínimas solo para compilar y previsualizar la vista (sin lógica ni llamadas a la API).
     private Estudiantes estudiante = new() { FechaNacimiento = DateOnly.FromDateTime(DateTime.Today) };
+    private string? mensajeError;
 
-    private void Guardar()
+    protected override async Task OnParametersSetAsync()
     {
+        mensajeError = null;
+
+        if (EstudianteId > 0)
+        {
+            var encontrado = await EstudiantesService.GETestudianteAsync(EstudianteId);
+
+            if (encontrado is not null)
+            {
+                estudiante = encontrado;
+            }
+            else
+            {
+                mensajeError = "No se encontró el estudiante solicitado.";
+            }
+        }
+        else
+        {
+            estudiante = new() { FechaNacimiento = DateOnly.FromDateTime(DateTime.Today) };
+        }
     }
 
-    private void Eliminar()
+    private async Task Guardar()
     {
+        mensajeError = null;
+
+        try
+        {
+            if (EstudianteId > 0)
+            {
+                if (estudiante.EstudianteId != EstudianteId)
+                {
+                    mensajeError = "El ID de la URL no coincide con el ID del estudiante.";
+                    return;
+                }
+
+                var actualizado = await EstudiantesService.POTestudianteAsync(estudiante);
+
+                if (actualizado)
+                {
+                    NavigationManager.NavigateTo("/EstudianteIndex");
+                }
+                else
+                {
+                    mensajeError = "No se pudo actualizar el estudiante.";
+                }
+            }
+            else
+            {
+                var creado = await EstudiantesService.POSTestudianteAsync(estudiante);
+
+                if (creado)
+                {
+                    NavigationManager.NavigateTo("/EstudianteIndex");
+                }
+                else
+                {
+                    mensajeError = "No se pudo registrar el estudiante.";
+                }
+            }
+        }
+        catch (HttpRequestException)
+        {
+            mensajeError = "No se pudo conectar con la API.";
+        }
+    }
+
+    private async Task Eliminar()
+    {
+        mensajeError = null;
+
+        if (EstudianteId <= 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var eliminado = await EstudiantesService.DELETEestudianteAsync(EstudianteId);
+
+            if (eliminado)
+            {
+                NavigationManager.NavigateTo("/EstudianteIndex");
+            }
+            else
+            {
+                mensajeError = "No se pudo eliminar el estudiante.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            mensajeError = "No se pudo conectar con la API.";
+        }
     }
 }

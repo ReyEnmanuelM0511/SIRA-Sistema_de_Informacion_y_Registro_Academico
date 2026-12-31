@@ -1,4 +1,6 @@
 @page "/EstudianteIndex"
+@using SIRA.Services.HttpServices
+@inject EstudiantesHttpServices EstudiantesService
 
 <PageTitle>Base de Datos Estudiantil</PageTitle>
 
@@ -76,12 +78,42 @@
 </div>
 
 @code {
-    
+    private List<Estudiantes> listaEstudiantes = new();
     private string filtro = string.Empty;
     private string ValorFiltro = string.Empty;
     private IQueryable<Estudiantes>? itemsQueryable = Array.Empty<Estudiantes>().AsQueryable();
 
+    protected override async Task OnInitializedAsync()
+    {
+        listaEstudiantes = await EstudiantesService.GETestudiantesAsync();
+        itemsQueryable = listaEstudiantes.AsQueryable();
+    }
+
     private void Buscar()
     {
+        if (string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            itemsQueryable = listaEstudiantes.AsQueryable();
+            return;
+        }
+
+        var valor = ValorFiltro.Trim();
+
+        itemsQueryable = filtro switch
+        {
+            "Id" => int.TryParse(valor, out var id)
+                ? listaEstudiantes.Where(e => e.EstudianteId == id).AsQueryable()
+                : Array.Empty<Estudiantes>().AsQueryable(),
+            "Nombre" => listaEstudiantes
+                .Where(e => e.Nombre?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)
+                .AsQueryable(),
+            "Matricula" => listaEstudiantes
+                .Where(e => e.Matricula.ToString().Contains(valor, StringComparison.OrdinalIgnoreCase))
+                .AsQueryable(),
+            "Email" => listaEstudiantes
+                .Where(e => e.Email?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)
+                .AsQueryable(),
+            _ => listaEstudiantes.AsQueryable()
+        };
     }
 }
