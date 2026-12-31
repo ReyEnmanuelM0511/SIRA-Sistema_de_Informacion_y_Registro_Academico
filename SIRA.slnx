@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SIRA.Client/SIRA.Client.csproj" />
+  <Project Path="SIRA.Data/SIRA.Data.csproj" />
+  <Project Path="SIRA.Services/SIRA.Services.csproj" />
+</Solution>

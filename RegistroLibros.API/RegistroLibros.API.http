@@ -1,0 +1,7 @@
+@RegistroLibros.API_HostAddress = https://localhost:53378
+@id = 1
+
+### 1. Listar (200)
+GET {{RegistroLibros.API_HostAddress}}/api/Estudiantes
+Accept: application/json
+
