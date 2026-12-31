@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SIRA.Data\SIRA.Data.csproj" />
+	  <ProjectReference Include="..\SIRA.Services\SIRA.Services.csproj" />
   </ItemGroup>
 
 </Project>
