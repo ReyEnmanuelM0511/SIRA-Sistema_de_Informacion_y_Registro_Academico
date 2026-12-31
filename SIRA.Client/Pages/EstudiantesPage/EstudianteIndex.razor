@@ -1,6 +1,7 @@
 @page "/EstudianteIndex"
 @using SIRA.Services.HttpServices
 @inject EstudiantesHttpServices EstudiantesService
+@inject ToastService ToastService
 
 <PageTitle>Base de Datos Estudiantil</PageTitle>
 
@@ -40,6 +41,7 @@
                         <option value="" selected disabled>Elija una opción</option>
                         <option value="Id">ID</option>
                         <option value="Nombres">Nombres</option>
+                        <option value="Matricula">Matrícula</option>
                         <option value="Correo">Correo</option>
                     </InputSelect>
                 </div>
@@ -54,18 +56,36 @@
             </div>
 
             <div class="grid mt-3">
-                <QuickGrid Items="@itemsQueryable" Class="table table-striped table-hover align-middle">
-                    <PropertyColumn Property="@(e => e.EstudianteId)" Title="ID" Sortable="true" />
-                    <PropertyColumn Property="@(e => e.Nombres)" Title="Nombres" Sortable="true" />
-                    <PropertyColumn Property="@(e => e.Direccion)" Title="Dirección" Sortable="true" />
-                    <PropertyColumn Property="@(e => e.Correo)" Title="Correo" Sortable="true" />
-                    <PropertyColumn Property="@(e => e.FechaNacimiento)" Title="Fecha de Nacimiento" Format="yyyy-MM-dd" Sortable="true" />
+                @if (cargando)
+                {
+                    <div class="d-flex justify-content-center align-items-center py-5 text-muted">
+                        <div class="spinner-border text-primary me-2" role="status" aria-hidden="true"></div>
+                        <span>Cargando estudiantes...</span>
+                    </div>
+                }
+                else
+                {
+                    <QuickGrid Items="@itemsQueryable" Class="table table-striped table-hover align-middle">
+                        <PropertyColumn Property="@(e => e.EstudianteId)" Title="ID" Sortable="true" />
+                        <PropertyColumn Property="@(e => e.Nombres)" Title="Nombres" Sortable="true" />
+                        <PropertyColumn Property="@(e => e.Matricula)" Title="Matrícula" Sortable="true" />
+                        <PropertyColumn Property="@(e => e.Direccion)" Title="Dirección" Sortable="true" />
+                        <PropertyColumn Property="@(e => e.Correo)" Title="Correo" Sortable="true" />
+                        <PropertyColumn Property="@(e => e.FechaNacimiento)" Title="Fecha de Nacimiento" Format="yyyy-MM-dd" Sortable="true" />
 
-                    <TemplateColumn Title="Acciones">
-                        <a href="@($"/EstudiantesPage/modificarEstudiante/{context.EstudianteId}")"
-                           class="btn btn-primary bi bi-pencil-square"></a>
-                    </TemplateColumn>
-                </QuickGrid>
+                        <TemplateColumn Title="Acciones">
+                            <a href="@($"/EstudiantesPage/modificarEstudiante/{context.EstudianteId}")"
+                               class="btn btn-primary bi bi-pencil-square"></a>
+                        </TemplateColumn>
+                    </QuickGrid>
+
+                    @if (itemsQueryable is null || !itemsQueryable.Any())
+                    {
+                        <div class="text-center text-muted py-4">
+                            No se encontraron estudiantes.
+                        </div>
+                    }
+                }
             </div>
         </div>
 
@@ -80,11 +100,25 @@
     private string filtro = string.Empty;
     private string ValorFiltro = string.Empty;
     private IQueryable<Estudiantes>? itemsQueryable = Array.Empty<Estudiantes>().AsQueryable();
+    private bool cargando = true;
 
     protected override async Task OnInitializedAsync()
     {
-        listaEstudiantes = await EstudiantesService.GETestudiantesAsync();
-        itemsQueryable = listaEstudiantes.AsQueryable();
+        cargando = true;
+
+        try
+        {
+            listaEstudiantes = await EstudiantesService.GETestudiantesAsync();
+            itemsQueryable = listaEstudiantes.AsQueryable();
+        }
+        catch (Exception)
+        {
+            ToastService.ShowError("No se pudieron cargar los estudiantes.");
+        }
+        finally
+        {
+            cargando = false;
+        }
     }
 
     private void Buscar()
@@ -104,6 +138,9 @@
                 : Array.Empty<Estudiantes>().AsQueryable(),
             "Nombres" => listaEstudiantes
                 .Where(e => e.Nombres?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)
+                .AsQueryable(),
+            "Matricula" => listaEstudiantes
+                .Where(e => e.Matricula.ToString().Contains(valor, StringComparison.OrdinalIgnoreCase))
                 .AsQueryable(),
             "Correo" => listaEstudiantes
                 .Where(e => e.Correo?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)

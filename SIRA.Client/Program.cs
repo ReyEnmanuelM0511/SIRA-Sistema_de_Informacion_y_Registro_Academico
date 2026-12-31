@@ -9,5 +9,6 @@ builder.RootComponents.Add<App>("#app");
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:53378") });
 
 builder.Services.AddScoped<EstudiantesHttpServices>();
+builder.Services.AddBlazorBootstrap();
 
 await builder.Build().RunAsync();
