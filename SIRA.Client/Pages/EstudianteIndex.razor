@@ -39,9 +39,8 @@
                     <InputSelect class="form-select" @bind-Value="filtro">
                         <option value="" selected disabled>Elija una opción</option>
                         <option value="Id">ID</option>
-                        <option value="Nombre">Nombre</option>
-                        <option value="Matricula">Matrícula</option>
-                        <option value="Email">Email</option>
+                        <option value="Nombres">Nombres</option>
+                        <option value="Correo">Correo</option>
                     </InputSelect>
                 </div>
 
@@ -57,10 +56,9 @@
             <div class="grid mt-3">
                 <QuickGrid Items="@itemsQueryable" Class="table table-striped table-hover align-middle">
                     <PropertyColumn Property="@(e => e.EstudianteId)" Title="ID" Sortable="true" />
-                    <PropertyColumn Property="@(e => e.Nombre)" Title="Nombre" Sortable="true" />
-                    <PropertyColumn Property="@(e => e.Matricula)" Title="Matrícula" Sortable="true" />
+                    <PropertyColumn Property="@(e => e.Nombres)" Title="Nombres" Sortable="true" />
                     <PropertyColumn Property="@(e => e.Direccion)" Title="Dirección" Sortable="true" />
-                    <PropertyColumn Property="@(e => e.Email)" Title="Email" Sortable="true" />
+                    <PropertyColumn Property="@(e => e.Correo)" Title="Correo" Sortable="true" />
                     <PropertyColumn Property="@(e => e.FechaNacimiento)" Title="Fecha de Nacimiento" Format="yyyy-MM-dd" Sortable="true" />
 
                     <TemplateColumn Title="Acciones">
@@ -104,14 +102,11 @@
             "Id" => int.TryParse(valor, out var id)
                 ? listaEstudiantes.Where(e => e.EstudianteId == id).AsQueryable()
                 : Array.Empty<Estudiantes>().AsQueryable(),
-            "Nombre" => listaEstudiantes
-                .Where(e => e.Nombre?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)
+            "Nombres" => listaEstudiantes
+                .Where(e => e.Nombres?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)
                 .AsQueryable(),
-            "Matricula" => listaEstudiantes
-                .Where(e => e.Matricula.ToString().Contains(valor, StringComparison.OrdinalIgnoreCase))
-                .AsQueryable(),
-            "Email" => listaEstudiantes
-                .Where(e => e.Email?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)
+            "Correo" => listaEstudiantes
+                .Where(e => e.Correo?.Contains(valor, StringComparison.OrdinalIgnoreCase) == true)
                 .AsQueryable(),
             _ => listaEstudiantes.AsQueryable()
         };

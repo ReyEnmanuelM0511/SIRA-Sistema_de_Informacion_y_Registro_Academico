@@ -30,18 +30,11 @@
                     </div>
                 }
 
-                @* Nombre *@
+                @* Nombres *@
                 <div class="mb-3">
-                    <label class="form-label"><strong>Nombre</strong></label>
-                    <InputText class="form-control" @bind-Value="estudiante.Nombre" />
-                    <ValidationMessage For="@(() => estudiante.Nombre)" />
-                </div>
-
-                @* Matrícula *@
-                <div class="mb-3">
-                    <label class="form-label"><strong>Matrícula</strong></label>
-                    <InputNumber class="form-control" @bind-Value="estudiante.Matricula" />
-                    <ValidationMessage For="@(() => estudiante.Matricula)" />
+                    <label class="form-label"><strong>Nombres</strong></label>
+                    <InputText class="form-control" @bind-Value="estudiante.Nombres" />
+                    <ValidationMessage For="@(() => estudiante.Nombres)" />
                 </div>
 
                 @* Dirección *@
@@ -51,17 +44,17 @@
                     <ValidationMessage For="@(() => estudiante.Direccion)" />
                 </div>
 
-                @* Email *@
+                @* Correo *@
                 <div class="mb-3">
-                    <label class="form-label"><strong>Email</strong></label>
-                    <InputText class="form-control" type="email" @bind-Value="estudiante.Email" />
-                    <ValidationMessage For="@(() => estudiante.Email)" />
+                    <label class="form-label"><strong>Correo</strong></label>
+                    <InputText class="form-control" type="email" @bind-Value="estudiante.Correo" />
+                    <ValidationMessage For="@(() => estudiante.Correo)" />
                 </div>
 
                 @* Fecha de Nacimiento *@
                 <div class="mb-3">
                     <label class="form-label"><strong>Fecha de Nacimiento</strong></label>
-                    <InputDate TValue="DateOnly" class="form-control" @bind-Value="estudiante.FechaNacimiento" />
+                    <InputDate TValue="DateTime" class="form-control" @bind-Value="estudiante.FechaNacimiento" />
                     <ValidationMessage For="@(() => estudiante.FechaNacimiento)" />
                 </div>
             </div>
@@ -98,7 +91,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <p>¿Estás seguro de que deseas eliminar al estudiante "@estudiante.Nombre"?</p>
+                    <p>¿Estás seguro de que deseas eliminar al estudiante "@estudiante.Nombres"?</p>
                 </div>
 
                 <div class="modal-footer">
@@ -118,7 +111,7 @@
     [Parameter]
     public int EstudianteId { get; set; }
 
-    private Estudiantes estudiante = new() { FechaNacimiento = DateOnly.FromDateTime(DateTime.Today) };
+    private Estudiantes estudiante = new() { FechaNacimiento = DateTime.Today };
     private string? mensajeError;
 
     protected override async Task OnParametersSetAsync()
@@ -140,7 +133,7 @@
         }
         else
         {
-            estudiante = new() { FechaNacimiento = DateOnly.FromDateTime(DateTime.Today) };
+            estudiante = new() { FechaNacimiento = DateTime.Today };
         }
     }
 
