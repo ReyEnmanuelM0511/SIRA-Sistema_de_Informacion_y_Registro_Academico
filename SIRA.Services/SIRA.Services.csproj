@@ -6,4 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+	<ItemGroup>
+		<ProjectReference Include="..\SIRA.Data\SIRA.Data.csproj"/>
+	</ItemGroup>
 </Project>
